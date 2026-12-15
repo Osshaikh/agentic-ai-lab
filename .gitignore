@@ -1,4 +1,8 @@
 .env
-.env.*
-!.env.example
+.venv/
+__pycache__/
+*.pyc
+.harness/
+agent-file-memory/
+.ipynb_checkpoints/
 .DS_Store
