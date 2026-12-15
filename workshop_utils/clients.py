@@ -81,7 +81,10 @@ def get_chat_client(**overrides: Any):
             )
         if _ssl_verification_disabled():
             overrides.setdefault("connection_verify", False)
-        return FoundryChatClient(credential=AzureCliCredential(), **overrides)
+        return FoundryChatClient(
+            credential=AzureCliCredential(tenant_id=os.getenv("AZURE_TENANT_ID")),
+            **overrides,
+        )
 
     if provider == "openai":
         # Non-reasoning models (e.g. gpt-4o) reject `reasoning.encrypted_content`
@@ -105,14 +108,17 @@ def get_chat_client(**overrides: Any):
         params: dict[str, Any] = {}
         if endpoint := os.getenv("AZURE_OPENAI_ENDPOINT"):
             params["azure_endpoint"] = endpoint
-        if api_version := os.getenv("AZURE_OPENAI_API_VERSION"):
+        api_version = (os.getenv("AZURE_OPENAI_API_VERSION") or "").strip()
+        # Azure OpenAI's Responses API (/openai/v1/responses) rejects legacy date-pinned
+        # Chat Completions api_version values like '2024-10-21' with HTTP 400.
+        if api_version and (use_cc or api_version in {"v1", "preview"}):
             params["api_version"] = api_version
         if model := os.getenv("AZURE_OPENAI_MODEL"):
             params["model"] = model
         if not os.getenv("AZURE_OPENAI_API_KEY"):
             from azure.identity import AzureCliCredential
 
-            params["credential"] = AzureCliCredential()
+            params["credential"] = AzureCliCredential(tenant_id=os.getenv("AZURE_TENANT_ID"))
         params.update(overrides)
         return ClientCls(**params)
 

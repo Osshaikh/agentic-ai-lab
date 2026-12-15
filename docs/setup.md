@@ -16,8 +16,8 @@ provider, and run a 3-line smoke test to confirm everything works.
 ## 1. Get the code
 
 ```bash
-git clone https://github.com/monuminu/Cypher-workshop26.git
-cd Cypher-workshop26
+git clone https://github.com/Osshaikh/agentic-ai-lab.git
+cd agentic-ai-lab
 ```
 
 ## 2. Create an environment and install
@@ -41,16 +41,13 @@ We recommend [`uv`](https://docs.astral.sh/uv/) (fast), but plain `pip` works to
     ```
 
 !!! warning "Use the pinned subpackages — don't install the `agent-framework` meta-package"
-    This workshop pins each Agent Framework subpackage to an exact version. They
-    version **independently**: core is on **1.13.0**, `foundry` on 1.10.4,
-    `openai` on 1.10.0, and `orchestrations` on 1.0.2 — there is no 1.13.0 of the
-    others. `openai` is held one minor behind its latest on purpose: from 1.11.0
-    that client always asks the Responses API for encrypted reasoning content,
-    which non-reasoning models like **gpt-4o** reject outright. The labs depend on
-    `create_harness_agent`, which needs core **1.12.0 or newer**. The umbrella
-    `agent-framework` package pulls in `core[all]` (pre-release-only deps) and can
-    fail to resolve — so we install just the providers the labs use. The
-    `pyproject.toml` already does this for you.
+    This workshop pins each Agent Framework subpackage to an exact compatible version:
+    core is on **1.13.0**, `foundry` on **1.10.4**, `openai` on **1.12.0**, and
+    `orchestrations` on **1.0.2**. `openai==1.12.0` is required by `foundry==1.10.4`
+    and supports reasoning models (like the GPT-6 series) out of the box. If you use a
+    non-reasoning model like **gpt-4o** on `openai` or `azure-openai` and see an
+    `Encrypted content is not supported` HTTP 400, set `OPENAI_USE_CHAT_COMPLETIONS=true`
+    in `.env`. The `pyproject.toml` already configures these pins for you.
 
 ## 3. Register the Jupyter kernel
 
@@ -153,8 +150,9 @@ means you're ready. 🎉
       section you filled.
     - **`ModuleNotFoundError: agent_framework.<provider>`** → install that provider's
       extra (see the table above).
-    - **Azure auth errors** → run `az login` and confirm you can see your project in
-      the [Azure AI Foundry portal](https://ai.azure.com).
+    - **Azure auth / 403 `AIServices/agents/write` errors** → run `az login`, verify
+      your `FOUNDRY_PROJECT_ENDPOINT` spelling, and confirm your account has the
+      **Azure AI User** RBAC role on the project in the [Azure AI Foundry portal](https://ai.azure.com).
     - **Ollama connection refused** → start Ollama and `ollama pull llama3.1:8b`.
 
 ---

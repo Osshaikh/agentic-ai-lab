@@ -25,11 +25,11 @@ source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.
 pip install -e .
 ```
 
-> **Want to use the optional Jupyter notebooks (`notebooks/`) too?**
-> Install Jupyter only if you want notebooks:
+> **Want to use the Jupyter notebooks (`docs/modules/` or `notebooks/`) too?**
+> Install the `[docs]` extra and register the kernel (matches the workshop instruction site):
 > ```bash
-> uv pip install jupyter ipykernel nbclient
-> python -m ipykernel install --user --name cypher-workshop-python --display-name "Cypher Workshop (Python)"
+> uv pip install -e ".[docs]"
+> python -m ipykernel install --user --name cypher-workshop26 --display-name "Cypher 2026 Workshop"
 > ```
 
 ---
@@ -71,9 +71,10 @@ OPENAI_USE_CHAT_COMPLETIONS=true
 
 ## Step 3 — (Optional) Turn On Tracing
 
-By default `TRACE_BACKEND=none` keeps your terminal output clean while learning. To inspect every model call, tool call, and token count:
+By default `TRACE_BACKEND=console` prints OpenTelemetry spans inline so you can inspect every model call, tool call, and token count with zero extra setup. You can switch backends in `.env` at any time:
 
-- **Terminal spans:** set `TRACE_BACKEND=console` in `.env`
+- **Turn off for cleanest terminal output:** set `TRACE_BACKEND=none` in `.env`
+- **Terminal/notebook spans (default):** `TRACE_BACKEND=console`
 - **Local visual UI (recommended):** run `uvx arize-phoenix serve` in a separate terminal, open <http://localhost:6006>, and set `TRACE_BACKEND=phoenix` in `.env`
 - **Langfuse Cloud:** set `TRACE_BACKEND=langfuse` + your `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY`
 
