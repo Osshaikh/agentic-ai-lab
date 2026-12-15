@@ -41,3 +41,24 @@ $response = Invoke-RestMethod -Method Post `
   -Body ([System.Text.Encoding]::UTF8.GetBytes($body))
 
 $response.choices[0].message.content
+
+
+
+
+Print JUpyter variables
+import os
+from dotenv import find_dotenv, dotenv_values
+
+path = find_dotenv(usecwd=True)          # walks up from docs/modules/ to the repo root
+print(".env file :", path or "NOT FOUND")
+print("in .env   :", list(dotenv_values(path).keys()))
+print()
+
+keys = ["MODEL_PROVIDER", "OPENAI_BASE_URL", "OPENAI_CHAT_MODEL", "OPENAI_API_KEY",
+        "FOUNDRY_PROJECT_ENDPOINT", "FOUNDRY_MODEL",
+        "AZURE_OPENAI_ENDPOINT", "AZURE_OPENAI_MODEL", "TRACE_BACKEND", "API_KEY"]
+for k in keys:
+    v = os.getenv(k)
+    if v and any(s in k for s in ("KEY", "SECRET", "TOKEN")):
+        v = v[:4] + "…(hidden)"
+    print(f"{k:26} = {v}")
