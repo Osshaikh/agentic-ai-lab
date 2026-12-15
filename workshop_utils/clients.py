@@ -21,13 +21,32 @@ __all__ = ["SUPPORTED_PROVIDERS", "current_provider", "get_chat_client"]
 
 SUPPORTED_PROVIDERS = (
     "foundry",
-    "openai",
     "azure-openai",
+    "openrouter",
+    "openai",
     "anthropic",
     "ollama",
     "bedrock",
     "gemini",
 )
+
+
+def _strip_suffix(url: str, suffixes: tuple[str, ...]) -> str:
+    cleaned = url.strip().rstrip("/")
+    for suffix in suffixes:
+        if cleaned.lower().endswith(suffix.lower()):
+            cleaned = cleaned[: -len(suffix)].rstrip("/")
+    return cleaned
+
+
+def _azure_resource_root(endpoint: str) -> str:
+    """Return the root Azure resource URL (https://<resource>.services.ai.azure.com/)."""
+    from urllib.parse import urlparse
+
+    parsed = urlparse(endpoint.strip())
+    if parsed.scheme and parsed.netloc:
+        return f"{parsed.scheme}://{parsed.netloc}/"
+    return endpoint.strip()
 
 
 def _ssl_verification_disabled() -> bool:
@@ -63,6 +82,28 @@ def get_chat_client(**overrides: Any):
     provider = current_provider()
 
     if provider == "foundry":
+        endpoint = overrides.get("project_endpoint") or os.getenv("FOUNDRY_PROJECT_ENDPOINT")
+        if not endpoint:
+            raise ValueError(
+                "FOUNDRY_PROJECT_ENDPOINT is not set. Copy .env.example to .env and "
+                "fill in your Azure AI Foundry project endpoint (see SETUP.md)."
+            )
+
+        # If FOUNDRY_API_KEY is supplied, route to the same Foundry resource's
+        # Responses API using key auth (no `az login` / RBAC needed).
+        foundry_key = (os.getenv("FOUNDRY_API_KEY") or "").strip()
+        if foundry_key and "credential" not in overrides:
+            from agent_framework.openai import OpenAIChatClient
+
+            params: dict[str, Any] = {
+                "azure_endpoint": _azure_resource_root(endpoint),
+                "api_key": foundry_key,
+            }
+            if model := os.getenv("FOUNDRY_MODEL"):
+                params["model"] = model
+            params.update({k: v for k, v in overrides.items() if k != "project_endpoint"})
+            return OpenAIChatClient(**params)
+
         try:
             from agent_framework.foundry import FoundryChatClient
             from azure.identity import AzureCliCredential
@@ -74,17 +115,33 @@ def get_chat_client(**overrides: Any):
                 "`agent-framework-foundry==1.10.4`."
             ) from exc
 
-        if not os.getenv("FOUNDRY_PROJECT_ENDPOINT") and "project_endpoint" not in overrides:
-            raise ValueError(
-                "FOUNDRY_PROJECT_ENDPOINT is not set. Copy .env.example to .env and "
-                "fill in your Azure AI Foundry project endpoint (see SETUP.md)."
-            )
         if _ssl_verification_disabled():
             overrides.setdefault("connection_verify", False)
         return FoundryChatClient(
             credential=AzureCliCredential(tenant_id=os.getenv("AZURE_TENANT_ID")),
             **overrides,
         )
+
+    if provider == "openrouter":
+        from agent_framework.openai import OpenAIChatCompletionClient
+
+        api_key = (os.getenv("OPENROUTER_API_KEY") or "").strip()
+        if not api_key and "api_key" not in overrides:
+            raise ValueError(
+                "OPENROUTER_API_KEY is not set. Copy .env.example to .env and "
+                "fill in your OpenRouter API key."
+            )
+        base_url = _strip_suffix(
+            os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"),
+            ("/chat/completions", "/responses"),
+        )
+        params = {
+            "base_url": base_url,
+            "api_key": api_key,
+            "model": os.getenv("OPENROUTER_MODEL", "openai/gpt-4o-mini"),
+        }
+        params.update(overrides)
+        return OpenAIChatCompletionClient(**params)
 
     if provider == "openai":
         # Non-reasoning models (e.g. gpt-4o) reject `reasoning.encrypted_content`
@@ -93,7 +150,11 @@ def get_chat_client(**overrides: Any):
         if os.getenv("OPENAI_USE_CHAT_COMPLETIONS", "").strip().lower() in {"1", "true", "yes"}:
             from agent_framework.openai import OpenAIChatCompletionClient
 
-            return OpenAIChatCompletionClient(**overrides)
+            params = {}
+            if model := (os.getenv("OPENAI_CHAT_MODEL") or os.getenv("OPENAI_MODEL")):
+                params["model"] = model
+            params.update(overrides)
+            return OpenAIChatCompletionClient(**params)
         from agent_framework.openai import OpenAIChatClient
 
         return OpenAIChatClient(**overrides)
@@ -107,7 +168,7 @@ def get_chat_client(**overrides: Any):
 
         params: dict[str, Any] = {}
         if endpoint := os.getenv("AZURE_OPENAI_ENDPOINT"):
-            params["azure_endpoint"] = endpoint
+            params["azure_endpoint"] = _azure_resource_root(endpoint)
         api_version = (os.getenv("AZURE_OPENAI_API_VERSION") or "").strip()
         # Azure OpenAI's Responses API (/openai/v1/responses) rejects legacy date-pinned
         # Chat Completions api_version values like '2024-10-21' with HTTP 400.
