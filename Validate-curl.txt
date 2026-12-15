@@ -21,3 +21,23 @@ curl -X POST "https://baba-ai.services.ai.azure.com/openai/v1/chat/completions" 
       {"role": "user", "content": "What should I see in Paris?"}
     ]
   }'
+
+
+for windows users
+$apiKey = "YOUR_API_KEY"
+
+$body = @{
+  model    = "gpt-6-luna"
+  messages = @(
+    @{ role = "system"; content = "You are a helpful travel assistant. Keep answers short." },
+    @{ role = "user";   content = "What should I see in Paris?" }
+  )
+} | ConvertTo-Json -Depth 5
+
+$response = Invoke-RestMethod -Method Post `
+  -Uri "https://baba-ai.services.ai.azure.com/openai/v1/chat/completions" `
+  -Headers @{ "api-key" = $apiKey } `
+  -ContentType "application/json; charset=utf-8" `
+  -Body ([System.Text.Encoding]::UTF8.GetBytes($body))
+
+$response.choices[0].message.content
