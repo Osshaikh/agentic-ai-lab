@@ -1,0 +1,10 @@
+curl -X POST "https://babaai.services.ai.azure.com/openai/v1/chat/completions" \
+  -H "Content-Type: application/json" \
+  -H "api-key: YOUR_API_KEY" \
+  -d '{
+    "model": "gpt-6-luna",
+    "messages": [
+      {"role": "system", "content": "You are a helpful travel assistant. Keep answers short."},
+      {"role": "user", "content": "What should I see in Paris?"}
+    ]
+  }'
