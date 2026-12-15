@@ -8,3 +8,16 @@ curl -X POST "https://babaai.services.ai.azure.com/openai/v1/chat/completions" \
       {"role": "user", "content": "What should I see in Paris?"}
     ]
   }'
+
+
+
+curl -X POST "https://baba-ai.services.ai.azure.com/openai/v1/chat/completions" \
+  -H "Content-Type: application/json" \
+  -H "api-key: B60GLlpYinSrXzalNKCBuYCoaRsv2kEu0JnfktKV4QQ7KvVQB2viJQQJ99CHAC4f1cMXJ3w3AAAAACOGb2p6" \
+  -d '{
+    "model": "gpt-6-luna",
+    "messages": [
+      {"role": "system", "content": "You are a helpful travel assistant. Keep answers short."},
+      {"role": "user", "content": "What should I see in Paris?"}
+    ]
+  }'
