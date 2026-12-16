@@ -55,7 +55,10 @@ We recommend [`uv`](https://docs.astral.sh/uv/) (fast), but plain `pip` works to
 python -m ipykernel install --user --name cypher-workshop26 --display-name "Cypher 2026 Workshop"
 ```
 
-When you open a lab notebook, select the **Cypher 2026 Workshop** kernel.
+When you open a lab notebook (`docs/modules/01-first-agent.ipynb`), select the **Cypher 2026 Workshop** kernel.
+
+!!! tip "Prefer plain Python without Jupyter?"
+    This repo also includes a zero-Jupyter plain-Python version of every module under `labs/` (e.g., `python labs/01_first_agent/01_hello_agent.py`). Everything below applies to both tracks.
 
 ## 4. Pick your model provider
 
@@ -65,13 +68,54 @@ Copy the example env file and edit it:
 cp .env.example .env
 ```
 
-Set `MODEL_PROVIDER` to your choice and fill in **only that provider's** values.
+Open `.env`, uncomment **ONE** of the three ready-made options below (or add another supported provider), and replace the `<...>` placeholders:
+
+### Option 1 — Azure AI Foundry *(default in `.env.example`)*
+
+- **Endpoint format:** `https://<resource-name>.services.ai.azure.com/api/projects/<project-name>`
+- **URL path suffix:** `/api/projects/<project-name>`
+- **Auth:** Paste `FOUNDRY_API_KEY`, **or** leave `FOUNDRY_API_KEY=""` and run `az login` (requires the **Azure AI User** RBAC role on the Foundry project).
+
+```env
+MODEL_PROVIDER=foundry
+FOUNDRY_PROJECT_ENDPOINT="https://<your-resource-name>.services.ai.azure.com/api/projects/<your-project-name>"
+FOUNDRY_API_KEY="<your-foundry-api-key>"
+FOUNDRY_MODEL="gpt-6-luna"
+```
+
+### Option 2 — Azure OpenAI *(API key)*
+
+- **Endpoint format:** `https://<resource-name>.openai.azure.com/` (or `https://<resource-name>.services.ai.azure.com/`)
+- **URL path suffix:** Root resource URL ending with `/` **only** — do **not** append `/openai/deployments/...` or `/openai/v1/responses`.
+- **API version:** Leave unset for GPT-6 / Responses API. *(For non-reasoning models like `gpt-4o`, add `OPENAI_USE_CHAT_COMPLETIONS=true` if you see HTTP 400.)*
+
+```env
+MODEL_PROVIDER=azure-openai
+AZURE_OPENAI_ENDPOINT="https://<your-resource-name>.openai.azure.com/"
+AZURE_OPENAI_API_KEY="<your-azure-openai-api-key>"
+AZURE_OPENAI_MODEL="gpt-6-luna"
+```
+
+### Option 3 — OpenRouter *(OpenAI / Azure OpenAI models via OpenRouter)*
+
+- **Endpoint format:** `https://openrouter.ai/api/v1`
+- **URL path suffix:** `/api/v1` **only** — do **not** append `/chat/completions` (the SDK appends it automatically).
+
+```env
+MODEL_PROVIDER=openrouter
+OPENROUTER_BASE_URL="https://openrouter.ai/api/v1"
+OPENROUTER_API_KEY="sk-or-v1-<your-openrouter-api-key>"
+OPENROUTER_MODEL="openai/gpt-4o-mini"
+```
+
+### Other supported providers
 
 | `MODEL_PROVIDER` | What you need | Extra install |
 |:--|:--|:--|
-| `foundry` *(default)* | An Azure AI Foundry project + `az login`. Set `FOUNDRY_PROJECT_ENDPOINT`, `FOUNDRY_MODEL`. | — (included) |
+| `foundry` *(default)* | `FOUNDRY_PROJECT_ENDPOINT`, `FOUNDRY_MODEL` + `FOUNDRY_API_KEY` **or** `az login` | — (included) |
+| `azure-openai` | `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_MODEL`, `AZURE_OPENAI_API_KEY` **or** `az login` | — (included) |
+| `openrouter` | `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | — (included) |
 | `openai` | `OPENAI_API_KEY`, `OPENAI_CHAT_MODEL` | — (included) |
-| `azure-openai` | `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_MODEL`, key **or** `az login` | — (included) |
 | `anthropic` | `ANTHROPIC_API_KEY`, `ANTHROPIC_CHAT_MODEL` | `uv pip install -e ".[anthropic]"` |
 | `ollama` | Local [Ollama](https://ollama.com); `OLLAMA_MODEL` (no key!) | `uv pip install -e ".[ollama]"` |
 | `bedrock` | `BEDROCK_REGION`, `BEDROCK_CHAT_MODEL`, AWS creds | `uv pip install -e ".[bedrock]"` |
@@ -79,11 +123,10 @@ Set `MODEL_PROVIDER` to your choice and fill in **only that provider's** values.
 
 !!! info "About Gemini"
     Agent Framework has **no first-class Gemini client**. Gemini offers an
-    OpenAI-compatible API, so the workshop points the OpenAI client at Gemini's
-    endpoint. It works for the chat-based labs; some advanced provider-specific
-    features (e.g. certain hosted tools) may not apply.
+    OpenAI-compatible Chat Completions API, so `workshop_utils/clients.py` routes
+    `MODEL_PROVIDER=gemini` through `OpenAIChatCompletionClient`.
 
-### Azure auth (for `foundry` / `azure-openai` with Entra ID)
+### Azure auth (only if leaving `FOUNDRY_API_KEY` / `AZURE_OPENAI_API_KEY` blank)
 
 ```bash
 az login
@@ -95,18 +138,18 @@ az login
 
 Tracing starts in **[Module 1](modules/01-first-agent.ipynb)** and is initialized
 in every notebook, including when opened in a fresh kernel. One variable,
-`TRACE_BACKEND`, decides where traces go. Leave it at `console` to see spans in
-notebook output without a server or account.
+`TRACE_BACKEND`, decides where traces go. `.env.example` defaults to `phoenix`
+(local UI at <http://localhost:6006>) so notebook outputs stay clean; switch to
+`console` for inline spans without a server, or `none` to disable tracing.
 
 Tracing is optional: setup failures print guidance and let the exercises continue.
 If a remote collector is unavailable, export errors do not block agent execution.
-Use `TRACE_BACKEND=none` to skip tracing, or `console` to avoid a remote backend.
 After changing `.env`, restart the kernel and run all cells.
 
 | `TRACE_BACKEND` | What it is | What you need |
 |:--|:--|:--|
-| `console` *(default)* | Spans print inline in the notebook | nothing |
-| `phoenix` | [Arize Phoenix](https://github.com/Arize-ai/phoenix) — open source, runs locally | `uvx arize-phoenix serve` |
+| `phoenix` *(default in `.env.example`)* | [Arize Phoenix](https://github.com/Arize-ai/phoenix) — open source, runs locally | `uvx arize-phoenix serve` |
+| `console` | Spans print inline in the notebook | nothing |
 | `langfuse` | [Langfuse](https://langfuse.com) Cloud or self-hosted | free account + API keys |
 | `otlp` | Any other OTLP/HTTP collector (Jaeger, Aspire, Tempo…) | your own endpoint |
 | `none` | Tracing disabled; all labs still run | nothing |
@@ -121,27 +164,14 @@ After changing `.env`, restart the kernel and run all cells.
 
 ## 5. Smoke test
 
-Run this from the repo root (with your `.venv` active). It builds an agent using
-**your** configured provider and runs one prompt:
+`smoke_test.py` is **already included in the repo root**. Run it from the repo root
+(with your `.venv` active) to verify both your model provider and tracing setup:
 
-```python
-import asyncio
-from workshop_utils import get_chat_client, current_provider
-from agent_framework import Agent
-
-async def main():
-    print("Provider:", current_provider())
-    agent = Agent(
-        client=get_chat_client(),
-        name="SmokeTest",
-        instructions="You are a friendly assistant. Keep answers to one sentence.",
-    )
-    print("Agent:", await agent.run("Say hello and name one thing an AI agent can do."))
-
-asyncio.run(main())
+```bash
+python smoke_test.py
 ```
 
-Save it as `smoke_test.py` and run `python smoke_test.py`. A one-sentence reply
+A one-sentence greeting and `SUCCESS: Your environment is ready for Module 1!`
 means you're ready. 🎉
 
 ??? bug "Troubleshooting"

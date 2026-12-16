@@ -69,10 +69,8 @@ Participants watch, then begin Module 1.
 3. **Work through the labs in order** (M1 → M8). Each notebook is self-contained and
    has a "🧪 Your turn" exercise at the end.
 
-!!! tip "Run it yourself, anytime"
-    Every lab is a Jupyter notebook. Use the **Download** link at the top of each
-    lab page to run it locally, or open the repo in your editor. The labs are
-    designed to be completed **without an instructor** — so you can revisit them later.
+!!! tip "Run it yourself, anytime — Jupyter or Plain Python"
+    Every lab is available as a Jupyter notebook in `docs/modules/` (use the **Download** link at the top of each lab page or clone `Osshaikh/agentic-ai-lab`) **and** as standalone plain-Python `.py` scripts under `labs/` (zero Jupyter required). The labs are verified end to end on reasoning models including **GPT-6 (`gpt-6-luna`)**.
 
 ---
 
