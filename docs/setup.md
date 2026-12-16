@@ -52,10 +52,10 @@ We recommend [`uv`](https://docs.astral.sh/uv/) (fast), but plain `pip` works to
 ## 3. Register the Jupyter kernel
 
 ```bash
-python -m ipykernel install --user --name cypher-workshop26 --display-name "Cypher 2026 Workshop"
+python -m ipykernel install --user --name agentic-ai-lab --display-name "Agentic AI Lab"
 ```
 
-When you open a lab notebook (`docs/modules/01-first-agent.ipynb`), select the **Cypher 2026 Workshop** kernel.
+When you open a lab notebook (`docs/modules/01-first-agent.ipynb`), select the **Agentic AI Lab** kernel. *(The first run on a fresh `.venv` may take 5–15 seconds while Python compiles bytecode — wait for `Installed kernelspec agentic-ai-lab`.)*
 
 !!! tip "Prefer plain Python without Jupyter?"
     This repo also includes a zero-Jupyter plain-Python version of every module under `labs/` (e.g., `python labs/01_first_agent/01_hello_agent.py`). Everything below applies to both tracks.

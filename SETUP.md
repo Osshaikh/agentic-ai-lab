@@ -29,7 +29,7 @@ pip install -e .
 > Install the `[docs]` extra and register the kernel (matches the workshop instruction site):
 > ```bash
 > uv pip install -e ".[docs]"
-> python -m ipykernel install --user --name cypher-workshop26 --display-name "Cypher 2026 Workshop"
+> python -m ipykernel install --user --name agentic-ai-lab --display-name "Agentic AI Lab"
 > ```
 
 ---
