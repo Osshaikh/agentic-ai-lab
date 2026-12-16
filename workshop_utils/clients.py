@@ -31,6 +31,14 @@ SUPPORTED_PROVIDERS = (
 )
 
 
+def _reject_placeholder(var_name: str, value: str | None) -> None:
+    if value and ("<" in value or ">" in value):
+        raise ValueError(
+            f"{var_name} still contains a template placeholder ({value!r}). "
+            "Open `.env` and replace `<...>` with your real endpoint/API key."
+        )
+
+
 def _strip_suffix(url: str, suffixes: tuple[str, ...]) -> str:
     cleaned = url.strip().rstrip("/")
     for suffix in suffixes:
@@ -88,10 +96,12 @@ def get_chat_client(**overrides: Any):
                 "FOUNDRY_PROJECT_ENDPOINT is not set. Copy .env.example to .env and "
                 "fill in your Azure AI Foundry project endpoint (see SETUP.md)."
             )
+        _reject_placeholder("FOUNDRY_PROJECT_ENDPOINT", endpoint)
 
         # If FOUNDRY_API_KEY is supplied, route to the same Foundry resource's
         # Responses API using key auth (no `az login` / RBAC needed).
         foundry_key = (os.getenv("FOUNDRY_API_KEY") or "").strip()
+        _reject_placeholder("FOUNDRY_API_KEY", foundry_key)
         if foundry_key and "credential" not in overrides:
             from agent_framework.openai import OpenAIChatClient
 
@@ -131,6 +141,7 @@ def get_chat_client(**overrides: Any):
                 "OPENROUTER_API_KEY is not set. Copy .env.example to .env and "
                 "fill in your OpenRouter API key."
             )
+        _reject_placeholder("OPENROUTER_API_KEY", api_key)
         base_url = _strip_suffix(
             os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"),
             ("/chat/completions", "/responses"),
@@ -168,7 +179,9 @@ def get_chat_client(**overrides: Any):
 
         params: dict[str, Any] = {}
         if endpoint := os.getenv("AZURE_OPENAI_ENDPOINT"):
+            _reject_placeholder("AZURE_OPENAI_ENDPOINT", endpoint)
             params["azure_endpoint"] = _azure_resource_root(endpoint)
+        _reject_placeholder("AZURE_OPENAI_API_KEY", os.getenv("AZURE_OPENAI_API_KEY"))
         api_version = (os.getenv("AZURE_OPENAI_API_VERSION") or "").strip()
         # Azure OpenAI's Responses API (/openai/v1/responses) rejects legacy date-pinned
         # Chat Completions api_version values like '2024-10-21' with HTTP 400.
