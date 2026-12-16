@@ -11,19 +11,29 @@ Follow these four steps to get your machine ready for all 8 labs.
 
 ## Step 1 — Create a Virtual Environment and Install
 
-Using **`uv`** (recommended):
+### Windows (PowerShell) — Recommended (`uv`)
+First install `uv` if needed (it automatically downloads Python 3.12 for you!):
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+# Close and reopen PowerShell, then:
+uv venv --python 3.12 .venv
+.\.venv\Scripts\Activate.ps1
+uv pip install -e .
+```
+> **PowerShell ExecutionPolicy error?** Run once:
+> `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`
+> *(Or in Command Prompt / CMD, run `.venv\Scripts\activate.bat` instead.)*
+
+### macOS / Linux — `uv`
 ```bash
 uv venv --python 3.12 .venv
-source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
+source .venv/bin/activate
 uv pip install -e .
 ```
 
-Or using plain **`pip`**:
-```bash
-python3 -m venv .venv
-source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -e .
-```
+### Plain `pip` (if not using `uv`)
+- **Windows PowerShell:** `py -3.12 -m venv .venv; .\.venv\Scripts\Activate.ps1; pip install -e .`
+- **macOS / Linux:** `python3 -m venv .venv && source .venv/bin/activate && pip install -e .`
 
 > **Want to use the Jupyter notebooks (`docs/modules/` or `notebooks/`) too?**
 > Install the `[docs]` extra and register the kernel (matches the workshop instruction site):
@@ -37,9 +47,9 @@ pip install -e .
 ## Step 2 — Configure Your Model Provider
 
 Copy the template environment file:
-```bash
-cp .env.example .env
-```
+- **Windows (PowerShell):** `Copy-Item .env.example .env`
+- **Windows (CMD):** `copy .env.example .env`
+- **macOS / Linux:** `cp .env.example .env`
 
 Open `.env` in any editor, set `MODEL_PROVIDER`, and fill in **only** that provider's section:
 

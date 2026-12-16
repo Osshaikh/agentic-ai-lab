@@ -13,6 +13,21 @@ provider, and run a 3-line smoke test to confirm everything works.
 
 ---
 
+## 0. Prerequisites (Windows, macOS, Linux)
+
+- **Git** — Windows: `winget install Git.Git` (or [git-scm.com](https://git-scm.com/downloads))
+- **[`uv`](https://docs.astral.sh/uv/)** *(recommended — automatically downloads Python 3.12 on Windows if you don't have it!)*:
+    - **Windows (PowerShell):**
+      ```powershell
+      powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+      ```
+      *(Close and reopen PowerShell after installing `uv`.)*
+    - **macOS / Linux:**
+      ```bash
+      curl -LsSf https://astral.sh/uv/install.sh | sh
+      ```
+- **Or plain Python 3.10–3.13** — Windows: `winget install Python.Python.3.12` (check *"Add python.exe to PATH"* if using the installer from python.org).
+
 ## 1. Get the code
 
 ```bash
@@ -22,21 +37,50 @@ cd agentic-ai-lab
 
 ## 2. Create an environment and install
 
-We recommend [`uv`](https://docs.astral.sh/uv/) (fast), but plain `pip` works too.
+We recommend [`uv`](https://docs.astral.sh/uv/) (fast, and auto-installs Python 3.12 on Windows), but plain `pip` works too.
 
-=== "uv (recommended)"
+=== "Windows (PowerShell) — uv (recommended)"
 
-    ```bash
+    ```powershell
     uv venv --python 3.12 .venv
-    source .venv/bin/activate          # Windows: .venv\Scripts\activate
+    .\.venv\Scripts\Activate.ps1
     uv pip install -e ".[docs]"
     ```
 
-=== "pip"
+    > **PowerShell says *"running scripts is disabled on this system"*?** Run this once, then retry `.\.venv\Scripts\Activate.ps1`:
+    > ```powershell
+    > Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+    > ```
+
+=== "Windows (Command Prompt / CMD) — uv"
+
+    ```bat
+    uv venv --python 3.12 .venv
+    .venv\Scripts\activate.bat
+    uv pip install -e ".[docs]"
+    ```
+
+=== "macOS / Linux — uv"
 
     ```bash
-    python -m venv .venv
-    source .venv/bin/activate          # Windows: .venv\Scripts\activate
+    uv venv --python 3.12 .venv
+    source .venv/bin/activate
+    uv pip install -e ".[docs]"
+    ```
+
+=== "Windows (PowerShell) — pip"
+
+    ```powershell
+    py -3.12 -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    pip install -e ".[docs]"
+    ```
+
+=== "macOS / Linux — pip"
+
+    ```bash
+    python3 -m venv .venv
+    source .venv/bin/activate
     pip install -e ".[docs]"
     ```
 
@@ -64,9 +108,25 @@ When you open a lab notebook (`docs/modules/01-first-agent.ipynb`), select the *
 
 Copy the example env file and edit it:
 
-```bash
-cp .env.example .env
-```
+=== "Windows (PowerShell)"
+
+    ```powershell
+    Copy-Item .env.example .env
+    notepad .env
+    ```
+
+=== "Windows (Command Prompt / CMD)"
+
+    ```bat
+    copy .env.example .env
+    notepad .env
+    ```
+
+=== "macOS / Linux"
+
+    ```bash
+    cp .env.example .env
+    ```
 
 Open `.env`, uncomment **ONE** of the three ready-made options below (or add another supported provider), and replace the `<...>` placeholders:
 
@@ -175,14 +235,26 @@ A one-sentence greeting and `SUCCESS: Your environment is ready for Module 1!`
 means you're ready. 🎉
 
 ??? bug "Troubleshooting"
+    - **Windows PowerShell: `Activate.ps1 cannot be loaded because running scripts is disabled`** →
+      run `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` once, then
+      re-run `.\.venv\Scripts\Activate.ps1` (or use Command Prompt with `.venv\Scripts\activate.bat`).
+    - **Windows: `uv` is not recognized after installing** → close and reopen PowerShell,
+      or run `$env:Path = "$HOME\.local\bin;$env:Path"`.
+    - **Windows: `python` opens the Microsoft Store** → use `uv venv --python 3.12 .venv`
+      (it installs Python 3.12 automatically) or `py -3.12 -m venv .venv`.
+    - **Windows Firewall prompt when starting Phoenix (`uvx arize-phoenix serve`)** →
+      click **Allow** on private networks for local port `6006`, or set `TRACE_BACKEND=console` / `none`.
     - **`Model is required` / `endpoint must be provided`** → you haven't filled in
       your provider's variables in `.env`, or `MODEL_PROVIDER` doesn't match the
-      section you filled.
+      section you uncommented.
     - **`ModuleNotFoundError: agent_framework.<provider>`** → install that provider's
       extra (see the table above).
     - **Azure auth / 403 `AIServices/agents/write` errors** → run `az login`, verify
       your `FOUNDRY_PROJECT_ENDPOINT` spelling, and confirm your account has the
-      **Azure AI User** RBAC role on the project in the [Azure AI Foundry portal](https://ai.azure.com).
+      **Azure AI User** RBAC role on the project in the [Azure AI Foundry portal](https://ai.azure.com)
+      — or set `FOUNDRY_API_KEY` / switch to `MODEL_PROVIDER=azure-openai` with an API key.
+    - **HTTP 400 `Encrypted content is not supported`** → if using a non-reasoning model
+      like `gpt-4o` on `openai` or `azure-openai`, add `OPENAI_USE_CHAT_COMPLETIONS=true` to `.env`.
     - **Ollama connection refused** → start Ollama and `ollama pull llama3.1:8b`.
 
 ---

@@ -1,4 +1,15 @@
-"""Workshop helper utilities for plain Python scripts."""
+"""Workshop helper utilities for plain Python scripts and notebooks."""
+
+import sys
+
+# Prevent Windows PowerShell / CMD (cp1252) from crashing with UnicodeEncodeError
+# when printing arrows, dashes, currency symbols, or emoji from agent responses.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
 
 from .clients import SUPPORTED_PROVIDERS, current_provider, get_chat_client
 from .tracing import (
