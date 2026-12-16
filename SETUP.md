@@ -55,21 +55,14 @@ Open `.env` in any editor, set `MODEL_PROVIDER`, and fill in **only** that provi
 
 | `MODEL_PROVIDER` | Required `.env` variables | Extra install? |
 | :--- | :--- | :--- |
-| `foundry` *(default)* | `FOUNDRY_PROJECT_ENDPOINT`, `FOUNDRY_MODEL` + run `az login` | Included |
+| `foundry` *(default)* | `FOUNDRY_PROJECT_ENDPOINT`, `FOUNDRY_API_KEY`, `FOUNDRY_MODEL` | Included |
+| `azure-openai` | `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_MODEL` | Included |
+| `openrouter` | `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | Included |
 | `openai` | `OPENAI_API_KEY`, `OPENAI_CHAT_MODEL` | Included |
-| `azure-openai` | `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_MODEL` (+ key or `az login`) | Included |
 | `gemini` | `GEMINI_API_KEY`, `GEMINI_MODEL` | Included |
 | `anthropic` | `ANTHROPIC_API_KEY`, `ANTHROPIC_CHAT_MODEL` | `uv pip install -e ".[anthropic]"` |
 | `ollama` | `OLLAMA_MODEL` (local, free, no API key) | `uv pip install -e ".[ollama]"` |
 | `bedrock` | `BEDROCK_REGION`, `BEDROCK_CHAT_MODEL`, AWS credentials | `uv pip install -e ".[bedrock]"` |
-
-### Azure AI Foundry Checklist (Default Provider)
-1. Sign in with Azure CLI:
-   ```bash
-   az login
-   ```
-2. Make sure your account has the **Azure AI User** RBAC role on your Foundry project/resource (grants `Microsoft.CognitiveServices/accounts/AIServices/agents/write`).
-3. Double-check your `FOUNDRY_PROJECT_ENDPOINT` spelling (exact resource hostname and project name).
 
 ### Using a Non-Reasoning Model (like `gpt-4o`) on OpenAI / Azure OpenAI?
 Reasoning models (`gpt-6-*`, `gpt-5-*`, `o3`, `o4-mini`) work out of the box. If you use a non-reasoning model like `gpt-4o` on `openai` or `azure-openai` and see `HTTP 400: Encrypted content is not supported with this model`, add this one line to `.env`:
@@ -104,7 +97,7 @@ If you see your provider name, tracing status, and a one-sentence greeting from 
 
 | Symptom | Fix |
 | :--- | :--- |
-| `403 PermissionDeniedError ... AIServices/agents/write` | Double-check `FOUNDRY_PROJECT_ENDPOINT` for typos, and verify your user has the **Azure AI User** RBAC role on that Foundry project. |
+| `401` / `403` auth errors | Double-check your API key and endpoint spelling in `.env`, then restart your terminal/kernel. |
 | `FOUNDRY_PROJECT_ENDPOINT is not set` | Run `cp .env.example .env` and fill in your provider's section. |
 | `HTTP 400: Encrypted content is not supported` | Add `OPENAI_USE_CHAT_COMPLETIONS=true` to `.env` (for non-reasoning models on `openai`/`azure-openai`). |
 | `ModuleNotFoundError: workshop_utils` | Activate your `.venv` (`source .venv/bin/activate`) and run `uv pip install -e .`. |

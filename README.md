@@ -17,8 +17,7 @@ See **[SETUP.md](SETUP.md)** for full instructions, or run:
 uv venv --python 3.12 .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 uv pip install -e .
-cp .env.example .env               # fill in your provider (Foundry, OpenAI, etc.)
-az login                           # only if using Azure AI Foundry / Azure OpenAI
+cp .env.example .env               # fill in your provider endpoint & API key
 python smoke_test.py               # confirm your model + tracing work!
 ```
 

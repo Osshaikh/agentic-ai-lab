@@ -134,7 +134,7 @@ Open `.env`, uncomment **ONE** of the three ready-made options below (or add ano
 
 - **Endpoint format:** `https://<resource-name>.services.ai.azure.com/api/projects/<project-name>`
 - **URL path suffix:** `/api/projects/<project-name>`
-- **Auth:** Paste `FOUNDRY_API_KEY`, **or** leave `FOUNDRY_API_KEY=""` and run `az login` (requires the **Azure AI User** RBAC role on the Foundry project).
+- **Auth:** Paste your `FOUNDRY_API_KEY` below.
 
 ```env
 MODEL_PROVIDER=foundry
@@ -172,8 +172,8 @@ OPENROUTER_MODEL="openai/gpt-4o-mini"
 
 | `MODEL_PROVIDER` | What you need | Extra install |
 |:--|:--|:--|
-| `foundry` *(default)* | `FOUNDRY_PROJECT_ENDPOINT`, `FOUNDRY_MODEL` + `FOUNDRY_API_KEY` **or** `az login` | — (included) |
-| `azure-openai` | `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_MODEL`, `AZURE_OPENAI_API_KEY` **or** `az login` | — (included) |
+| `foundry` *(default)* | `FOUNDRY_PROJECT_ENDPOINT`, `FOUNDRY_API_KEY`, `FOUNDRY_MODEL` | — (included) |
+| `azure-openai` | `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_MODEL` | — (included) |
 | `openrouter` | `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | — (included) |
 | `openai` | `OPENAI_API_KEY`, `OPENAI_CHAT_MODEL` | — (included) |
 | `anthropic` | `ANTHROPIC_API_KEY`, `ANTHROPIC_CHAT_MODEL` | `uv pip install -e ".[anthropic]"` |
@@ -185,12 +185,6 @@ OPENROUTER_MODEL="openai/gpt-4o-mini"
     Agent Framework has **no first-class Gemini client**. Gemini offers an
     OpenAI-compatible Chat Completions API, so `workshop_utils/clients.py` routes
     `MODEL_PROVIDER=gemini` through `OpenAIChatCompletionClient`.
-
-### Azure auth (only if leaving `FOUNDRY_API_KEY` / `AZURE_OPENAI_API_KEY` blank)
-
-```bash
-az login
-```
 
 ---
 
@@ -249,10 +243,9 @@ means you're ready. 🎉
       section you uncommented.
     - **`ModuleNotFoundError: agent_framework.<provider>`** → install that provider's
       extra (see the table above).
-    - **Azure auth / 403 `AIServices/agents/write` errors** → run `az login`, verify
-      your `FOUNDRY_PROJECT_ENDPOINT` spelling, and confirm your account has the
-      **Azure AI User** RBAC role on the project in the [Azure AI Foundry portal](https://ai.azure.com)
-      — or set `FOUNDRY_API_KEY` / switch to `MODEL_PROVIDER=azure-openai` with an API key.
+    - **`401` / `403` authentication errors** → double-check your API key (`FOUNDRY_API_KEY`,
+      `AZURE_OPENAI_API_KEY`, or `OPENROUTER_API_KEY`) and endpoint URL spelling in `.env`,
+      then restart the Jupyter kernel.
     - **HTTP 400 `Encrypted content is not supported`** → if using a non-reasoning model
       like `gpt-4o` on `openai` or `azure-openai`, add `OPENAI_USE_CHAT_COMPLETIONS=true` to `.env`.
     - **Ollama connection refused** → start Ollama and `ollama pull llama3.1:8b`.
